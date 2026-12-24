@@ -11,6 +11,8 @@
     </p>
 </p>
 
+The post about it: [NordVPN Status in Tmux](https://www.maxrodrigo.com/blog/monitor-nordvpn-status-in-tmux).
+
 ## Table of Contents
 
 * [Demo](#demo)
