@@ -98,6 +98,7 @@ Here are all available options with their default values.
 
 ```sh
 @nordvpn_exclude_server_domain true # remove "nordvpn.com" from the server name.
+@nordvpn_cache_seconds 5 # seconds to reuse a successful status query (0 disables caching)
 
 @nordvpn_connected_text "Connected" # text to display when connected
 @nordvpn_connecting_text "Connecting" # text to display when connecting
@@ -133,14 +134,26 @@ set -g status-left "NordVPN #{nordvpn_status_color}#{nordvpn_status} #{nordvpn_c
 
 ## Status Update Interval
 
-Status update won't be instant. The duration depends on the `status-interval` Tmux option. You can set `status-interval` to a low number to make the refresh faster.
+All format strings share the output of one `nordvpn status` call for five seconds by default.
+Tmux checks for updates on its own `status-interval`. The first redraw after the cache
+expires fetches a new status. To see changes sooner, adjust both intervals in `.tmux.conf`:
 
 ```sh
-set -g status-interval 5
+set -g status-interval 2
+set -g @nordvpn_cache_seconds 2
 ```
+
+Set `@nordvpn_cache_seconds` to `0` to query NordVPN directly for every field.
+The cache contains the last status output, including the server and IP when connected.
+It lives in `$XDG_RUNTIME_DIR/tmux-nordvpn/status`, falling back to
+`$XDG_CACHE_HOME/tmux-nordvpn/status` or `~/.cache/tmux-nordvpn/status` if unset.
+Without `flock`, GNU-compatible `stat`, or a private cache directory (mode 700),
+the plugin queries NordVPN directly.
 
 ## Contributing
 
 Contributions are welcome, and they are greatly appreciated! Every little bit helps, and credit will always be given.
+
+Run `bash tests/cache.sh` to test the format strings with a simulated NordVPN client and Tmux options.
 
 The best way to send feedback is to file an issue at https://github.com/maxrodrigo/tmux-nordvpn/issues
